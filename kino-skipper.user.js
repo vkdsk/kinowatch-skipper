@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kino.watch Skipper
 // @namespace    https://github.com/vkdsk/kinowatch-skipper
-// @version      1.30
+// @version      1.31
 // @description  Пропуск заставок и титров в плеере kino.watch (с поддержкой fallback API)
 // @author       etodsk
 // @match        https://*.kino.watch/*
@@ -742,6 +742,12 @@
         if (activeThumbnail && activeThumbnail.dataset.id) return activeThumbnail.dataset.id;
         const activeInput = document.querySelector('.episode-thumbnail.active .marktime-checkbox');
         if (activeInput && activeInput.dataset.id) return activeInput.dataset.id;
+        // Кнопка жалобы (новый и старый интерфейс): media_id открытого видео
+        const reportEl = document.querySelector('[data-kp-report-send][data-media-id], #send-report[data-media-id]');
+        if (reportEl && reportEl.dataset.mediaId) return reportEl.dataset.mediaId;
+        const subLink = document.querySelector('a[href*="/subtitle/create?media_id="]');
+        const subMatch = subLink && subLink.getAttribute('href').match(/media_id=(\d+)/);
+        if (subMatch) return subMatch[1];
         try {
             const scripts = document.querySelectorAll('script');
             for (const script of scripts) {
